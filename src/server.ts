@@ -1,11 +1,13 @@
 import express from "express";
-import productRoutes from "./interfaces/product.controller.js";
+import { getProducts, createProduct } from "./interfaces/product.controller.js";
 
 const app = express();
+
 app.use(express.json());
 
-app.use("/products", productRoutes);
+app.get("/products", getProducts);
+app.post("/products", createProduct);
 
 app.listen(3000, () => {
-  console.log("Server running on port 3000");
+  console.log("Server running on port 3000 🚀");
 });

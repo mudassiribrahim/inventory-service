@@ -1,22 +1,22 @@
-import express from "express";
-import { ProductService } from "../application/product.service.js";
-import type { Products } from "../domain/product.js";
+import { ProductRepositoryImpl } from "../infrastructure/product.repository.js";
+import { RedisCache } from "../infrastructure/redis.cache.js";
 
-const router = express.Router();
-const service = new ProductService();
+import { GetProductHandler } from "../application/queries/get-product.handler.js";
+import { CreateProductHandler } from "../application/commands/create-product.hanlder.js";
 
-router.post("/", async (req, res) => {
-  const { id, name, quantity } = req.body;
+// DI (same style, no container yet)
+const repo = new ProductRepositoryImpl();
+const cache = new RedisCache();
 
-  const product: Products = { id, name, quantity };
+const getProductHandler = new GetProductHandler(repo, cache);
+const createProductHandler = new CreateProductHandler(repo, cache);
 
-  const result = await service.createProduct(product);
+export const getProducts = async (req: any, res: any) => {
+  const data = await getProductHandler.execute();
+  res.json(data);
+};
 
+export const createProduct = async (req: any, res: any) => {
+  const result = await createProductHandler.execute(req.body);
   res.json(result);
-});
-
-router.get("/", async (req, res) => {
-  res.json(await service.getProducts());
-});
-
-export default router;
+};
